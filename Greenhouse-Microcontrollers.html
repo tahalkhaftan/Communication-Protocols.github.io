@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>انتخاب میکروکنترلر گلخانه</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+:root{
+ --bg:#0a0f1a;--bg2:#0d1422;--card:#111a2b;--card2:#162238;--line:#22314d;--tx:#e7edf7;--mut:#94a3bd;
+ --green:#22c55e;--red:#f04452;--gold:#f5b72e;--cyan:#38bdf8;--violet:#a78bfa;--r:16px;
+ --sh:0 10px 30px rgba(0,0,0,.25);
+}
+[data-theme=light]{--bg:#f5f7fb;--bg2:#edf1f8;--card:#fff;--card2:#f2f5fb;--line:#dde4ef;--tx:#142033;--mut:#5a6782;
+ --green:#14a04a;--red:#d42c3c;--gold:#c98700;--cyan:#0280c0;--violet:#7c5ce0;--sh:0 8px 24px rgba(20,32,51,.08)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;font-size:16px;line-height:1.95;
+ background-image:radial-gradient(1200px 500px at 85% -10%,rgba(34,197,94,.10),transparent 60%),radial-gradient(900px 500px at 0% 0%,rgba(245,183,46,.08),transparent 60%);background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+.mono,code{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--card2);border:1px solid var(--line);padding:0 6px;border-radius:6px;font-size:.88em}
+/* header */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.logo{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.nav a,.nav button{border:1px solid transparent;background:none;color:var(--mut);font:inherit;font-size:14px;padding:5px 12px;border-radius:10px;cursor:pointer}
+.nav a:hover,.nav button:hover,.nav a.on{color:var(--tx);background:var(--card2);border-color:var(--line)}
+main{max-width:1240px;margin:auto;padding:22px 18px 80px}
+.view{display:none}
+.view.on{display:block;animation:enter .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.992)}to{opacity:1;transform:none}}
+/* hero */
+.hero{text-align:center;padding:34px 10px 18px}
+.code{display:inline-block;color:var(--green);background:var(--card);border:1px solid var(--line);padding:6px 16px;border-radius:999px;font-size:14px}
+.code span{color:var(--gold)}
+.hero h1{font-size:clamp(30px,5vw,50px);margin:14px 0 2px;font-weight:900;letter-spacing:-.5px}
+.hero h1 .g{color:var(--green)}.hero h1 .y{color:var(--gold)}
+.sub{color:var(--mut);margin:0 0 18px}
+.hero-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+input.q{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:min(340px,90vw);outline:none}
+input.q:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:12px;background:var(--green);color:#04130a;border:0;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#1d1400}
+.btn.sm{padding:5px 12px;font-size:13px}
+/* home columns */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.ch{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px;font-size:22px;padding-bottom:10px;border-bottom:2px solid}
+.ch em{font-style:normal;font-family:Consolas,monospace;font-size:12px;color:var(--mut);letter-spacing:2px}
+.ch.green{border-color:var(--green)}.ch.green span{color:var(--green)}
+.ch.gold{border-color:var(--gold)}.ch.gold span{color:var(--gold)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips.wide{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.chip{--c:var(--cyan);display:flex;flex-direction:column;padding:8px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);border-inline-start:4px solid var(--c);transition:.25s}
+.chip b{font-family:Consolas,monospace;direction:ltr;text-align:right;font-size:15px}
+.chip small{color:var(--mut);font-size:12px;line-height:1.6}
+.chip:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 22%,transparent)}
+.chip.dim{opacity:.18;filter:grayscale(1)}
+.c-green{--c:var(--green)}.c-gold{--c:var(--gold)}.c-red{--c:var(--red)}.c-cyan{--c:var(--cyan)}.c-violet{--c:var(--violet)}
+.band{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.band h3{margin:0 0 10px;font-size:18px}
+.hint{color:var(--mut);text-align:center;font-size:14px;margin-top:20px}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.path a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:.2s}
+.path a:hover{border-color:var(--gold)}
+.path b{display:block}.path span{font-size:13px;color:var(--mut)}
+/* detail */
+.dhead{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,var(--card)),var(--card));border:1px solid var(--line);border-radius:22px;padding:22px 24px;position:relative;overflow:hidden}
+.dhead .crumb{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dhead h1{margin:6px 0 0;font-size:clamp(26px,4vw,40px);line-height:1.4}
+.dhead h1 .en{font-family:Consolas,monospace;color:var(--c);direction:ltr;unicode-bidi:isolate}
+.dhead .full{font-family:Consolas,monospace;color:var(--mut);direction:ltr;text-align:right}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);margin:3px 0 3px 4px}
+.pill.k{border-color:var(--c);color:var(--c)}
+.grid2{display:grid;grid-template-columns:230px 1fr;gap:20px;margin-top:18px;align-items:start}
+.toc{position:sticky;top:70px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;font-size:14px;max-height:calc(100vh - 90px);overflow:auto}
+.toc a{display:block;padding:4px 10px;border-radius:8px;color:var(--mut)}
+.toc a:hover{background:var(--card2);color:var(--tx)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px;box-shadow:var(--sh);scroll-margin-top:80px}
+.card h3{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:10px}
+.num{font-family:Consolas,monospace;font-size:13px;color:#000;background:var(--c,var(--green));border-radius:8px;padding:1px 8px}
+.card p{margin:6px 0}
+.lead{font-size:17px}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.spec div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.spec b{display:block;font-size:12px;color:var(--c);font-weight:700}
+.spec span{font-size:14px}
+ul.l,ol.l{margin:6px 0;padding-inline-start:22px}
+ul.l li,ol.l li{margin:4px 0}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding-top:8px;padding-bottom:8px;border-radius:12px;margin:6px 0;background:var(--card2);border:1px solid var(--line)}
+ol.steps li:before{content:counter(s,persian);position:absolute;top:9px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#000;font-weight:800;display:grid;place-items:center;font-size:14px}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
+table.t th{background:var(--card2);text-align:right;padding:9px 10px;font-size:13px;color:var(--mut)}
+table.t td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+table.t td:first-child{font-family:Consolas,monospace;font-weight:700;color:var(--c);white-space:nowrap}
+.tw{overflow-x:auto}
+.box{border-radius:12px;padding:10px 14px;margin:10px 0;border:1px solid var(--line);background:var(--card2)}
+.box.g{border-color:color-mix(in srgb,var(--green) 50%,var(--line));background:color-mix(in srgb,var(--green) 8%,var(--card2))}
+.box.r{border-color:color-mix(in srgb,var(--red) 50%,var(--line));background:color-mix(in srgb,var(--red) 8%,var(--card2))}
+.box.y{border-color:color-mix(in srgb,var(--gold) 50%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--card2))}
+.box b.h{display:block;margin-bottom:2px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc ul{margin:0;padding-inline-start:20px}
+.uses{display:flex;flex-wrap:wrap;gap:8px}
+.uses span{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-size:14px}
+.uses span:before{content:"◆ ";color:var(--gold)}
+/* ratings */
+.rate{display:grid;grid-template-columns:150px 1fr 40px;gap:8px 12px;align-items:center;font-size:14px}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;direction:rtl}
+.bar i{height:10px;border-radius:4px;background:var(--line)}
+.bar i.on{background:var(--rc)}
+.rate .v{font-family:Consolas,monospace;color:var(--mut);font-size:12px}
+.note{font-size:13px;color:var(--mut)}
+/* diagrams */
+.dgw{direction:ltr;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;margin:10px 0;overflow-x:auto}
+svg.dg{width:100%;min-width:640px;height:auto;display:block;direction:ltr}
+svg.dg text{fill:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;unicode-bidi:plaintext}
+svg.dg .nl{font-size:14px;font-weight:700}
+svg.dg .ns{font-size:11px;fill:var(--mut)}
+svg.dg .ll{font-size:13px;font-weight:700;font-family:Consolas,monospace}
+svg.dg .lt{font-size:12px;fill:var(--mut)}
+svg.dg .mk{font-size:12px;font-weight:700}
+svg.dg .ax{font-size:11px;fill:var(--mut);font-family:Consolas,monospace}
+svg.dg .tn{font-size:13px;font-weight:800;font-family:Consolas,monospace}
+svg.dg .nb{fill:var(--card2);stroke-width:1.8}
+svg.dg .ln{stroke-width:2.4;fill:none}
+svg.dg .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+svg.dg .wv{fill:none;stroke-width:2.4;stroke-linejoin:round}
+svg.dg .base{stroke:var(--line);stroke-width:1}
+svg.dg .dash{stroke-dasharray:5 5;stroke-width:1.5;fill:none}
+svg.dg .cur{fill:var(--gold);opacity:.13;transition:x .25s}
+.cap{font-size:13px;color:var(--mut);margin:4px 4px 0}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 4px}
+.readout{font-family:Consolas,monospace;direction:ltr;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:4px 12px;font-size:13px;min-height:30px;flex:1;text-align:left;white-space:nowrap;overflow-x:auto}
+.readout em{color:var(--gold);font-style:normal;font-weight:800}
+.seqm{opacity:0;animation:fadeIn .5s forwards}
+@keyframes fadeIn{to{opacity:1}}
+/* frame */
+.frame{display:flex;direction:ltr;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:8px 0;font-family:Consolas,monospace;font-size:12px}
+.frame div{padding:10px 4px;text-align:center;background:color-mix(in srgb,var(--c) 22%,var(--card2));border-left:1px solid var(--bg2);min-width:44px;line-height:1.4;display:flex;align-items:center;justify-content:center}
+.encap{direction:ltr;font-family:Consolas,monospace;font-size:13px}
+.encap div{border:2px solid var(--c);border-radius:12px;padding:6px 10px 10px;background:color-mix(in srgb,var(--c) 7%,transparent);margin-top:4px}
+.encap span{color:var(--c);font-weight:800}
+/* qa */
+details.qa{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details.qa summary{cursor:pointer;font-weight:700;list-style:none}
+details.qa summary:before{content:"؟ ";color:var(--gold);font-weight:900}
+details.qa[open] summary{color:var(--gold)}
+details.qa p{margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:8px}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.pn a{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.pn a:hover{border-color:var(--c)}
+.pn small{display:block;color:var(--mut);font-size:12px}
+.pn a:last-child{text-align:left}
+/* compare */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filters button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+.filters button.on{background:var(--gold);color:#1d1400;border-color:var(--gold)}
+table.cmp td:first-child{white-space:nowrap}
+table.cmp tr{cursor:pointer}
+table.cmp tbody tr:hover td{background:var(--card2)}
+.dotc{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-left:6px}
+/* concepts */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.kv div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kv b{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--gold)}
+.kv span{font-size:12px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.foot{text-align:center;color:var(--mut);font-size:13px;margin-top:40px}
+
+[lang=en] body{font-family:Inter,"Segoe UI",system-ui,Vazirmatn,sans-serif;line-height:1.75}
+[lang=en] ol.steps li:before{content:counter(s)}
+[lang=en] .chip b,[lang=en] .dhead .full{text-align:left}
+[lang=en] .pn a:last-child{text-align:right}
+[lang=en] table.t th{text-align:left}
+[lang=en] .bar{direction:ltr}
+[lang=en] table.t:not(.cmp) td:nth-child(3):before{content:"Level: "}
+ol.steps li{padding-inline-start:46px;padding-inline-end:10px}
+ol.steps li:before{right:auto;inset-inline-start:10px}
+@media (max-width:900px){.cols,.cgrid,.pc{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.toc{display:none}.path{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.chips{grid-template-columns:1fr}.rate{grid-template-columns:110px 1fr 30px}}
+
+.grid2>*,.cols>*,.cgrid>*,.pc>*{min-width:0}
+.readout{min-width:0;max-width:100%}
+.ctl>*{max-width:100%}
+.card{min-width:0;overflow-wrap:anywhere}
+.swipe{display:none;font-size:12px;color:var(--gold);margin:2px 4px}
+@media (max-width:900px){
+ .toc{display:flex;position:sticky;top:52px;z-index:10;gap:6px;overflow-x:auto;white-space:nowrap;max-height:none;padding:8px;border-radius:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-shadow:var(--sh)}
+ .toc::-webkit-scrollbar{display:none}
+ .toc a{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);font-size:13px;padding:3px 12px}
+ .toc hr{display:none}
+ .swipe{display:block}
+}
+@media (max-width:640px){
+ body{font-size:15px;line-height:1.9}
+ main{padding:12px 10px 70px}
+ .top .in{padding:8px 10px;gap:6px}
+ .logo .mono{font-size:13px}
+ .nav a,.nav button{padding:4px 8px;font-size:12.5px}
+ .hero{padding:18px 4px 10px}
+ .hero h1{font-size:30px}
+ .sub{font-size:14px}
+ .hero-row{flex-direction:column;align-items:stretch}
+ .hero-row .btn{justify-content:center}
+ input.q{min-width:0;width:100%}
+ .path{grid-template-columns:1fr 1fr;gap:8px}
+ .path a{padding:10px}
+ .chips{grid-template-columns:1fr 1fr;gap:6px}
+ .chip{padding:7px 9px}
+ .chip b{font-size:13.5px}
+ .chip small{font-size:11px}
+ .col,.band{padding:12px}
+ .ch{font-size:19px}
+ .chips.wide{grid-template-columns:1fr 1fr}
+ .dhead{padding:16px 14px;border-radius:16px}
+ .dhead h1{font-size:24px}
+ .dhead .full{font-size:12px}
+ .card{padding:14px 12px;border-radius:14px;margin-bottom:12px}
+ .card h3{font-size:17px}
+ .lead{font-size:15.5px}
+ .spec{grid-template-columns:1fr 1fr;gap:8px}
+ .spec div{padding:8px 10px}
+ .spec span{font-size:13px}
+ ol.steps li{padding-top:8px;padding-bottom:8px;padding-inline-start:40px;padding-inline-end:8px;font-size:14.5px}
+ ol.steps li:before{inset-inline-start:8px;width:24px;height:24px;font-size:13px}
+ table.t:not(.cmp) thead{display:none}
+ table.t:not(.cmp),table.t:not(.cmp) tbody,table.t:not(.cmp) tr,table.t:not(.cmp) td{display:block;width:100%}
+ table.t:not(.cmp) tr{border-top:1px solid var(--line);padding:8px 10px}
+ table.t:not(.cmp) tr:first-child{border-top:0}
+ table.t:not(.cmp) td{border:0;padding:2px 0}
+ table.t:not(.cmp) td:nth-child(3){color:var(--mut);font-size:13px}
+ table.t:not(.cmp) td:nth-child(3):before{content:"سطح: "}
+ table.cmp{font-size:12.5px}
+ .rate{grid-template-columns:105px 1fr 34px;gap:8px;font-size:13px}
+ .frame{font-size:10.5px;flex-wrap:wrap}
+ .frame div{min-width:0;padding:8px 3px;flex-basis:auto}
+ .ctl{flex-direction:column;align-items:stretch}
+ .ctl .btn{justify-content:center}
+ .readout{font-size:12px;white-space:normal}
+ .dgw{padding:4px;margin:8px -4px}
+ svg.dg{min-width:600px}
+ .encap{font-size:11.5px}
+ .encap div{padding:4px 6px 8px}
+ .pn{flex-direction:column}
+ .pn a:last-child{text-align:right}
+ .kv{grid-template-columns:1fr 1fr}
+ .uses span{font-size:13px;padding:4px 10px}
+ details.qa{padding:8px 10px}
+ .filters button{font-size:12px;padding:4px 10px}
+ .filters input{width:100%}
+}
+@media print{.top,.toc,.pn,.ctl{display:none}.grid2{grid-template-columns:1fr}.card{break-inside:avoid;box-shadow:none}}
+
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0}
+.kpi div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--c)}
+.kpi span{font-size:12px;color:var(--mut)}
+details.sx{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details.sx summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+details.sx summary:before{content:"＋ ";color:var(--c)}
+details.sx[open] summary:before{content:"－ "}
+details.sx .meta{font-size:12px;color:var(--mut);font-weight:400}
+.proto{display:inline-block;font-family:Consolas,monospace;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+table.cmp2 td:first-child{font-family:inherit;font-weight:700;color:var(--tx);white-space:normal}
+table.cmp2 td{font-size:13px}
+.pick{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card2));border-radius:14px;padding:12px 16px;margin-top:12px}
+.pick:before{content:"★ انتخاب ما برای گلخانه";display:block;color:var(--gold);font-weight:800;font-size:13px;margin-bottom:4px}
+.hl td{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.code{display:block;text-align:left;direction:ltr;white-space:pre;overflow-x:auto;border-radius:12px;font-size:13px;line-height:1.6;padding:12px 14px;margin:8px 0;color:var(--tx);background:var(--bg2)}
+@media (max-width:640px){
+ table.cmp2 thead{display:none}
+ table.cmp2,table.cmp2 tbody,table.cmp2 tr,table.cmp2 td{display:block;width:100%}
+ table.cmp2 tr{border-top:1px solid var(--line);padding:8px 10px}
+ table.cmp2 td{border:0;padding:1px 0}
+ table.cmp2 td[data-l]:before{content:attr(data-l) ": ";color:var(--mut);font-size:12px}
+ .kpi{grid-template-columns:1fr 1fr}
+}
+</style></head><body>
+<header class="top"><div class="in"><a class="logo" href="#"><span class="dot"></span><span class="mono">greenhouse.mcu()</span></a>
+<nav class="nav"><button id="theme" title="تغییر تم">☾ / ☀</button></nav></div></header>
+<main><div class="view on" style="--c:var(--cyan)"></div></main>
+<script>
+"use strict";const $=s=>document.querySelector(s);const FAD='۰۱۲۳۴۵۶۷۸۹';const fa=n=>String(n).replace(/\d/g,d=>FAD[d]);
+(function(){let t='dark';try{t=localStorage.getItem('atlas-theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t;
+$('#theme').onclick=()=>{t=t==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('atlas-theme',t)}catch(e){}}})();
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:'smooth'})});
+
+const M=[
+{n:'ESP32-S3-DevKitC-1 (N16R8)',t:'Espressif',st:0,price:'۱۰ تا ۱۸ دلار',core:'دو هسته Xtensa LX7، 240MHz + شتاب‌دهنده برداری (AI)',mem:'512KB SRAM + 8MB PSRAM، 16MB Flash',io:'۴۵ GPIO (حدود ۳۵ پایه در دسترس روی برد)، ۲۰ ADC دوازده‌بیتی، PWM روی همه پایه‌ها',com:'Wi-Fi 4، BLE 5، USB OTG، ۲×I²C، ۴×SPI، ۳×UART، ۲×I²S، TWAI (CAN)، دوربین DVP، RMT (برای 1-Wire)',pw:'فعال با Wi-Fi ۸۰ تا ۲۵۰mA؛ Deep sleep تراشه حدود ۷ تا ۸µA (برد بیشتر)',dev:'PSRAM برای TinyML، دوربین و FFT؛ Wi-Fi و MQTT داخلی؛ OTA',ease:'Arduino IDE، ESP-IDF، MicroPython؛ کتابخانه فراوان',acc:'۵ تا ۱۵ دلار: MAX3485 برای RS-485، مبدل سطح SDI-12، منبع 5V/3.3V',r:[4,5,5,3,5,5,5],tag:'پیشنهاد اصلی'},
+{n:'ESP32-DevKitC (WROOM-32E)',t:'Espressif',st:0,price:'۵ تا ۱۰ دلار',core:'دو هسته Xtensa LX6، 240MHz',mem:'520KB SRAM، 4MB Flash',io:'۳۴ GPIO (~۲۵ قابل استفاده)، ۱۸ ADC (ADC2 با Wi-Fi کار نمی‌کند)، ۲ DAC',com:'Wi-Fi 4، Bluetooth Classic + BLE، ۲×I²C، ۴×SPI، ۳×UART، I²S، CAN',pw:'فعال ۸۰ تا ۲۴۰mA؛ Deep sleep تراشه ~۱۰µA',dev:'خیلی رایج؛ ولی حافظه برای پردازش تصویر و FFT محدودتر',ease:'Arduino و ESP-IDF؛ بیشترین آموزش اینترنتی',acc:'۵ تا ۱۵ دلار',r:[5,4,5,3,4,5,4]},
+{n:'Raspberry Pi Pico 2 W (RP2350)',t:'Raspberry Pi',st:0,price:'۷ تا ۹ دلار',core:'دو هسته Cortex-M33 (یا RISC-V) 150MHz',mem:'520KB SRAM، 4MB Flash',io:'۲۶ GPIO، ۳ ADC دوازده‌بیتی، ۲۴ کانال PWM، ۱۲ ماشین PIO',com:'Wi-Fi 4 + BLE 5.2 (CYW43439)، ۲×I²C، ۲×SPI، ۲×UART، PIO برای ساخت 1-Wire و SDI-12 و I²S',pw:'فعال ~۲۵ تا ۱۰۰mA؛ حالت Dormant چند صد µA (برد)',dev:'PIO هر پروتکل زمان‌بندی‌شده را دقیق می‌سازد',ease:'MicroPython عالی، C SDK، Arduino',acc:'۵ تا ۱۵ دلار',r:[5,3,4,3,4,4,4]},
+{n:'Arduino Mega 2560 Rev3',t:'Arduino',st:0,price:'۱۵ دلار (نسخه سازگار) تا ۴۸ دلار (اصل)',core:'ATmega2560، 8 بیتی، 16MHz',mem:'8KB SRAM، 256KB Flash',io:'۵۴ دیجیتال (۱۵ PWM)، ۱۶ ورودی آنالوگ ۱۰ بیتی',com:'۴×UART، ۱×I²C، ۱×SPI؛ بدون Wi-Fi',pw:'~۵۰ تا ۸۰mA (برد)؛ کم‌مصرف نیست',dev:'پایه زیاد ولی حافظه و پردازش کم؛ برای شبکه ماژول جدا لازم است',ease:'ساده‌ترین شروع؛ 5V و Shieldهای فراوان',acc:'۱۰ تا ۲۵ دلار (ماژول Wi-Fi/Ethernet، RTC، SD)',r:[3,5,2,2,1,5,2]},
+{n:'Arduino UNO R4 WiFi',t:'Arduino',st:0,price:'۲۷ تا ۳۰ دلار',core:'Renesas RA4M1، Cortex-M4 48MHz (+ ESP32-S3 برای Wi-Fi)',mem:'32KB SRAM، 256KB Flash',io:'۱۴ دیجیتال (۶ PWM)، ۶ آنالوگ (ADC تا ۱۴ بیت)، DAC دوازده‌بیتی، ماتریس LED',com:'Wi-Fi + BLE، CAN، I²C، SPI، UART، Qwiic',pw:'~۹۰mA+',dev:'سازگار با Shieldهای UNO؛ پایه کم',ease:'خیلی آسان؛ مناسب آموزش',acc:'۵ تا ۱۵ دلار',r:[3,2,4,2,2,5,3]},
+{n:'STM32 Nucleo-F446RE',t:'STMicroelectronics',st:1,price:'۱۵ تا ۲۰ دلار',core:'Cortex-M4F، 180MHz، FPU و DSP',mem:'128KB SRAM، 512KB Flash',io:'۵۰ I/O (LQFP64)، ۱۶ ADC دوازده‌بیتی ۲.۴MSPS، تایمرهای پیشرفته PWM',com:'۴×I²C، ۴×SPI، ۴×USART + ۲×UART، ۲×CAN، USB OTG، SAI؛ بدون بی‌سیم',pw:'~۱۰۰µA/MHz؛ Stop ~چند µA',dev:'قدرت DSP برای FFT ارتعاش آفات؛ دیباگر ST-LINK روی برد',ease:'STM32CubeIDE / HAL، Arduino STM32، Mbed؛ یادگیری سخت‌تر',acc:'۱۰ تا ۲۰ دلار (+ ماژول Wi-Fi یا Ethernet)',r:[4,5,4,3,5,3,4]},
+{n:'STM32 Nucleo-L476RG',t:'STMicroelectronics',st:1,price:'۱۵ تا ۲۰ دلار',core:'Cortex-M4F، 80MHz (سری کم‌مصرف)',mem:'128KB SRAM، 1MB Flash',io:'۵۱ I/O، ۳ ADC دوازده‌بیتی، LCD driver',com:'۳×I²C، ۳×SPI، ۵×U(S)ART، CAN، USB OTG، SAI',pw:'Run ~۱۰۰µA/MHz؛ Stop 2 ~۱µA؛ Shutdown ~۳۰nA',dev:'عالی برای گره باتری‌دار خورشیدی',ease:'CubeIDE؛ ST-LINK داخلی',acc:'۱۰ تا ۲۰ دلار (+ رادیو)',r:[4,5,4,5,4,3,4]},
+{n:'STM32 Nucleo-WL55JC',t:'STMicroelectronics',st:1,price:'۴۵ تا ۵۵ دلار',core:'STM32WL55: Cortex-M4 48MHz + Cortex-M0+ + رادیو Sub-GHz داخلی',mem:'64KB SRAM، 256KB Flash',io:'~۴۳ I/O، ADC دوازده‌بیتی',com:'LoRa / (G)FSK داخلی (برای LoRaWAN)، I²C، SPI، UART',pw:'Stop ~۱µA؛ ارسال LoRa چند ده mA در لحظه',dev:'گره‌های دوردست مزرعه بدون Wi-Fi با برد کیلومتری',ease:'پشته LoRaWAN آماده ST؛ پیچیده‌تر',acc:'Gateway LoRaWAN جدا (۱۰۰ تا ۲۰۰ دلار)',r:[2,4,4,5,3,2,4]},
+{n:'STM32 Blue Pill (F103C8T6)',t:'برد سازگار ارزان',st:1,price:'۳ تا ۶ دلار (+ ST-Link ۳ دلار)',core:'Cortex-M3، 72MHz',mem:'20KB SRAM، 64KB Flash',io:'۳۷ GPIO، ۱۰ ADC دوازده‌بیتی',com:'۲×I²C، ۲×SPI، ۳×USART، CAN، USB FS',pw:'~۳۰mA فعال',dev:'حافظه کم؛ تراشه‌های تقلبی (CKS32/GD32) در بازار رایج‌اند',ease:'نیاز به پروگرامر ST-Link و تنظیم Boot',acc:'۳ تا ۱۰ دلار',r:[5,4,3,3,2,2,2]},
+{n:'Raspberry Pi 5 (4GB)',t:'Raspberry Pi',st:0,price:'۶۰ دلار (+ منبع و کارت ۲۰ تا ۳۰ دلار)',core:'چهار هسته Cortex-A76، 2.4GHz (کامپیوتر لینوکسی)',mem:'4GB RAM، کارت microSD',io:'۴۰ پایه GPIO؛ بدون ADC',com:'Wi-Fi 5، BLE 5، Gigabit Ethernet، USB 3، I²C، SPI، UART، دوربین CSI',pw:'~۳ تا ۱۲W؛ برای باتری مناسب نیست',dev:'سرور محلی: داشبورد، پایگاه داده، Broker MQTT، پردازش تصویر ریشه',ease:'Python و لینوکس؛ ولی کنترل بلادرنگ ضعیف و خطر خرابی کارت SD',acc:'۲۰ تا ۴۰ دلار',r:[2,4,5,1,5,4,5]}
+];
+const RL=['قیمت و هزینه جانبی','تعداد پایه و اتصال سنسور','پروتکل‌ها و ارتباط','مصرف انرژی (بیشتر = کمتر)','توان پردازش و حافظه','راحتی برنامه‌نویسی','امکان توسعه'];
+const RC=['gold','green','cyan','violet','red','green','gold'];
+const ul=a=>`<ul class="l">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+function render(){
+ // reorder ratings: r=[price, pins?..] define per field: r[0]=price,r[1]=proc&mem? We store r as [price,io,comm,power,proc,ease,expand]
+ const bars=r=>`<div class="rate">${r.map((v,i)=>`<span>${RL[i]}</span><div class="bar" style="--rc:var(--${RC[i]})">${[1,2,3,4,5].map(k=>`<i class="${k<=v?'on':''}"></i>`).join('')}</div><span class="v">${fa(v)}/۵</span>`).join('')}</div>`;
+ const tot=m=>m.r.reduce((a,b)=>a+b,0);
+ const rows=M.map(m=>`<tr class="${m.tag?'hl':''}"><td>${m.n}${m.st?' <span class="proto" style="--c:var(--cyan)">STM32</span>':''}</td><td data-l="قیمت">${m.price}</td><td data-l="پردازنده">${m.core}</td><td data-l="حافظه">${m.mem}</td><td data-l="بی‌سیم">${/Wi-Fi|LoRa/.test(m.com)?(m.com.match(/Wi-Fi[^،]*|LoRa[^،]*/)||[''])[0]:'ندارد'}</td><td data-l="امتیاز کل"><b>${fa(tot(m))}</b>/۳۵</td></tr>`).join('');
+ const cards=M.map((m,i)=>`<section class="card" id="m${i}" style="--c:var(--${m.st?'cyan':'green'})"><h3><span class="num">${fa(String(i+1).padStart(2,'0'))}</span>${m.n} ${m.tag?'<span class="pill k" style="--c:var(--gold)">★ '+m.tag+'</span>':''}</h3><p class="note">${m.t}</p>
+ <div class="spec"><div><b>قیمت</b><span>${m.price}</span></div><div><b>هزینه قطعات جانبی</b><span>${m.acc}</span></div><div><b>پردازنده</b><span>${m.core}</span></div><div><b>حافظه</b><span>${m.mem}</span></div><div><b>پایه‌ها و ورودی‌ها</b><span>${m.io}</span></div><div><b>پروتکل‌ها و ارتباط</b><span>${m.com}</span></div><div><b>مصرف انرژی</b><span>${m.pw}</span></div><div><b>امکان توسعه</b><span>${m.dev}</span></div><div><b>برنامه‌نویسی و راه‌اندازی</b><span>${m.ease}</span></div></div>
+ <br>${bars(m.r)}</section>`).join('');
+ const toc=[['intro','معیارهای مقایسه'],['tbl','جدول مقایسه'],...M.map((m,i)=>['m'+i,m.n.split(' (')[0]]),['need','نیاز پروژه ما'],['final','انتخاب نهایی و دلیل']];
+ $('main .view').innerHTML=`<div class="dhead" style="--c:var(--cyan)"><div class="crumb"><span class="pill k">GREENHOUSE / CONTROLLERS</span></div><h1>⚙️ انتخاب میکروکنترلر برای گلخانه هوشمند</h1><p class="sub" style="margin:0">۱۰ برد (۴ برد STM32) از نظر قیمت، پایه‌ها، پروتکل‌ها، پردازش و حافظه، مصرف انرژی، توسعه و راحتی برنامه‌نویسی</p></div>
+ <div class="grid2"><nav class="toc">${toc.map(([k,t])=>`<a href="#" data-go="${k}">${t}</a>`).join('')}</nav><div>
+ <section class="card" id="intro"><h3><span class="num">۰۰</span>معیارهای مقایسه</h3><p>هر برد در ۷ معیار از ۱ تا ۵ امتیاز گرفته است (۵ = بهتر برای پروژه ما). در «مصرف انرژی» امتیاز بیشتر یعنی کم‌مصرف‌تر و در «قیمت» امتیاز بیشتر یعنی ارزان‌تر.</p>${ul(RL)}<p class="note">قیمت‌ها تقریبی و جهانی (دلار، اواخر ۲۰۲۶) هستند و در بازار ایران متفاوت‌اند.</p></section>
+ <section class="card" id="tbl"><h3><span class="num">≡</span>جدول مقایسه سریع</h3><div class="tw"><table class="t cmp2"><thead><tr><th>برد</th><th>قیمت</th><th>پردازنده</th><th>حافظه</th><th>بی‌سیم</th><th>امتیاز</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+ ${cards}
+ <section class="card" id="need" style="--c:var(--gold)"><h3><span class="num">؟</span>پروژه ما به چه چیزی نیاز دارد؟</h3>${ul(['اتصال هم‌زمان <b>I²C</b> (SHT45، SCD30، MLX90614)، <b>1-Wire</b> (DS18B20)، <b>SDI-12</b> (TEROS 12، SQ-521) و <b>RS-485 Modbus</b> (pH خاک)','حداقل ۴ تا ۶ ورودی آنالوگ (پیزو آفات، سنسورهای آنالوگ اقتصادی)','حداقل ۶ تا ۸ خروجی <b>PWM</b> برای فن، LED رشد و پمپ‌ها','ارتباط <b>Wi-Fi</b> برای ارسال داده به داشبورد و MQTT و به‌روزرسانی از راه دور (OTA)','حافظه و پردازش کافی برای FFT ارتعاش و در صورت نیاز تصویر','قیمت معقول و منابع آموزشی فراوان برای تیم دانشجویی'])}</section>
+ <section class="card" id="final" style="--c:var(--gold)"><h3><span class="num">★</span>انتخاب نهایی و دلیل</h3>
+ <div class="pick"><b>ESP32-S3-DevKitC-1 (N16R8)</b> به‌عنوان کنترلر اصلی گلخانه.<br>${ul(['Wi-Fi و BLE داخلی؛ بدون ماژول اضافه به MQTT و داشبورد وصل می‌شود.','پایه کافی و روی همه پایه‌ها PWM؛ ۲ باس I²C، UART برای RS-485، واحد RMT برای 1-Wire و SDI-12.','8MB PSRAM و دستورهای برداری برای FFT ارتعاش آفات و حتی مدل‌های کوچک TinyML.','قیمت ۱۰ تا ۱۸ دلار و بیشترین آموزش و کتابخانه.','در Arduino IDE برنامه‌نویسی می‌شود؛ برای تیم آسان است.'])}</div>
+ <div class="box"><b class="h">ترکیب پیشنهادی برای توسعه</b>${ul(['<b>گره اصلی:</b> ESP32-S3 در جعبه IP65 کنار سنسورها و رله‌ها.','<b>سرور محلی (اختیاری):</b> Raspberry Pi 5 برای Broker MQTT، پایگاه داده، داشبورد و تحلیل تصویر ریشه.','<b>گره‌های دوردست بدون Wi-Fi:</b> STM32WL55 با LoRaWAN و باتری.','<b>اگر پردازش سیگنال سنگین شد:</b> STM32F446RE کنار ESP32 برای FFT دقیق.'])}</div>
+ <div class="box r"><b class="h">چرا بقیه نه؟</b>${ul(['Arduino Mega: پایه زیاد ولی ۸KB حافظه و بدون Wi-Fi.','UNO R4 WiFi: آسان ولی پایه کم برای این همه سنسور و عملگر.','Pico 2 W: گزینه بسیار خوب و ارزان (PIO عالی برای 1-Wire و SDI-12)؛ رتبه دوم، فقط ADC کمتری دارد (۳ کانال).','STM32 Nucleoها: قوی و کم‌مصرف ولی بی‌سیم ندارند (جز WL55) و یادگیری سخت‌تری دارند.','Blue Pill: ارزان ولی حافظه کم و تراشه‌های تقلبی.','Raspberry Pi 5: کامپیوتر است نه میکروکنترلر؛ ADC و کنترل بلادرنگ ندارد و پرمصرف است. نقش آن سرور است.'])}</div></section>
+ </div></div>`}
+render();
+
+</script></body></html>

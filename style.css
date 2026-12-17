@@ -1,0 +1,68 @@
+* {
+  margin: 0px;
+  padding: 0px;
+}
+
+body {
+  background-color: rgb(0, 0, 0);
+}
+
+ul {
+  list-style-type: none;
+  padding-right: 0px;
+}
+
+a {
+  text-decoration: none;
+  background: rgb(2, 0, 3);
+  border: 2px green;
+  color: white;
+  padding: 5px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* header styles
+#header {
+  background: white;
+  border-radius: 50px;
+  /* if display flex you can use :  
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* padding and margin */
+  margin: 20px;
+  padding: 5px 30px;
+}*/
+/* 
+#header #logo-link #logo-img {
+  width: 50%;
+}
+#header #logo-link {
+*/
+  /* از بین بردن فاصله ای که لینک بوجود میاره 
+  line-height: 0;
+}
+*/
+/* 
+#header .navbar-ul {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+*/
+/*  
+#header #header-contact-link {
+  background: rgb(128, 45, 170);
+  color: white;
+  padding: 5px;
+  border-radius: 8px;
+}
+
+#header #header-contact-link .contact-icon {
+  margin-right: 2px;
+} */

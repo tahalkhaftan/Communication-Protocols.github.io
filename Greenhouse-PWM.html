@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PWM در گلخانه هوشمند</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+:root{
+ --bg:#0a0f1a;--bg2:#0d1422;--card:#111a2b;--card2:#162238;--line:#22314d;--tx:#e7edf7;--mut:#94a3bd;
+ --green:#22c55e;--red:#f04452;--gold:#f5b72e;--cyan:#38bdf8;--violet:#a78bfa;--r:16px;
+ --sh:0 10px 30px rgba(0,0,0,.25);
+}
+[data-theme=light]{--bg:#f5f7fb;--bg2:#edf1f8;--card:#fff;--card2:#f2f5fb;--line:#dde4ef;--tx:#142033;--mut:#5a6782;
+ --green:#14a04a;--red:#d42c3c;--gold:#c98700;--cyan:#0280c0;--violet:#7c5ce0;--sh:0 8px 24px rgba(20,32,51,.08)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;font-size:16px;line-height:1.95;
+ background-image:radial-gradient(1200px 500px at 85% -10%,rgba(34,197,94,.10),transparent 60%),radial-gradient(900px 500px at 0% 0%,rgba(245,183,46,.08),transparent 60%);background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+.mono,code{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--card2);border:1px solid var(--line);padding:0 6px;border-radius:6px;font-size:.88em}
+/* header */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.logo{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.nav a,.nav button{border:1px solid transparent;background:none;color:var(--mut);font:inherit;font-size:14px;padding:5px 12px;border-radius:10px;cursor:pointer}
+.nav a:hover,.nav button:hover,.nav a.on{color:var(--tx);background:var(--card2);border-color:var(--line)}
+main{max-width:1240px;margin:auto;padding:22px 18px 80px}
+.view{display:none}
+.view.on{display:block;animation:enter .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.992)}to{opacity:1;transform:none}}
+/* hero */
+.hero{text-align:center;padding:34px 10px 18px}
+.code{display:inline-block;color:var(--green);background:var(--card);border:1px solid var(--line);padding:6px 16px;border-radius:999px;font-size:14px}
+.code span{color:var(--gold)}
+.hero h1{font-size:clamp(30px,5vw,50px);margin:14px 0 2px;font-weight:900;letter-spacing:-.5px}
+.hero h1 .g{color:var(--green)}.hero h1 .y{color:var(--gold)}
+.sub{color:var(--mut);margin:0 0 18px}
+.hero-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+input.q{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:min(340px,90vw);outline:none}
+input.q:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:12px;background:var(--green);color:#04130a;border:0;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#1d1400}
+.btn.sm{padding:5px 12px;font-size:13px}
+/* home columns */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.ch{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px;font-size:22px;padding-bottom:10px;border-bottom:2px solid}
+.ch em{font-style:normal;font-family:Consolas,monospace;font-size:12px;color:var(--mut);letter-spacing:2px}
+.ch.green{border-color:var(--green)}.ch.green span{color:var(--green)}
+.ch.gold{border-color:var(--gold)}.ch.gold span{color:var(--gold)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips.wide{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.chip{--c:var(--cyan);display:flex;flex-direction:column;padding:8px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);border-inline-start:4px solid var(--c);transition:.25s}
+.chip b{font-family:Consolas,monospace;direction:ltr;text-align:right;font-size:15px}
+.chip small{color:var(--mut);font-size:12px;line-height:1.6}
+.chip:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 22%,transparent)}
+.chip.dim{opacity:.18;filter:grayscale(1)}
+.c-green{--c:var(--green)}.c-gold{--c:var(--gold)}.c-red{--c:var(--red)}.c-cyan{--c:var(--cyan)}.c-violet{--c:var(--violet)}
+.band{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.band h3{margin:0 0 10px;font-size:18px}
+.hint{color:var(--mut);text-align:center;font-size:14px;margin-top:20px}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.path a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:.2s}
+.path a:hover{border-color:var(--gold)}
+.path b{display:block}.path span{font-size:13px;color:var(--mut)}
+/* detail */
+.dhead{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,var(--card)),var(--card));border:1px solid var(--line);border-radius:22px;padding:22px 24px;position:relative;overflow:hidden}
+.dhead .crumb{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dhead h1{margin:6px 0 0;font-size:clamp(26px,4vw,40px);line-height:1.4}
+.dhead h1 .en{font-family:Consolas,monospace;color:var(--c);direction:ltr;unicode-bidi:isolate}
+.dhead .full{font-family:Consolas,monospace;color:var(--mut);direction:ltr;text-align:right}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);margin:3px 0 3px 4px}
+.pill.k{border-color:var(--c);color:var(--c)}
+.grid2{display:grid;grid-template-columns:230px 1fr;gap:20px;margin-top:18px;align-items:start}
+.toc{position:sticky;top:70px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;font-size:14px;max-height:calc(100vh - 90px);overflow:auto}
+.toc a{display:block;padding:4px 10px;border-radius:8px;color:var(--mut)}
+.toc a:hover{background:var(--card2);color:var(--tx)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px;box-shadow:var(--sh);scroll-margin-top:80px}
+.card h3{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:10px}
+.num{font-family:Consolas,monospace;font-size:13px;color:#000;background:var(--c,var(--green));border-radius:8px;padding:1px 8px}
+.card p{margin:6px 0}
+.lead{font-size:17px}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.spec div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.spec b{display:block;font-size:12px;color:var(--c);font-weight:700}
+.spec span{font-size:14px}
+ul.l,ol.l{margin:6px 0;padding-inline-start:22px}
+ul.l li,ol.l li{margin:4px 0}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding-top:8px;padding-bottom:8px;border-radius:12px;margin:6px 0;background:var(--card2);border:1px solid var(--line)}
+ol.steps li:before{content:counter(s,persian);position:absolute;top:9px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#000;font-weight:800;display:grid;place-items:center;font-size:14px}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
+table.t th{background:var(--card2);text-align:right;padding:9px 10px;font-size:13px;color:var(--mut)}
+table.t td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+table.t td:first-child{font-family:Consolas,monospace;font-weight:700;color:var(--c);white-space:nowrap}
+.tw{overflow-x:auto}
+.box{border-radius:12px;padding:10px 14px;margin:10px 0;border:1px solid var(--line);background:var(--card2)}
+.box.g{border-color:color-mix(in srgb,var(--green) 50%,var(--line));background:color-mix(in srgb,var(--green) 8%,var(--card2))}
+.box.r{border-color:color-mix(in srgb,var(--red) 50%,var(--line));background:color-mix(in srgb,var(--red) 8%,var(--card2))}
+.box.y{border-color:color-mix(in srgb,var(--gold) 50%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--card2))}
+.box b.h{display:block;margin-bottom:2px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc ul{margin:0;padding-inline-start:20px}
+.uses{display:flex;flex-wrap:wrap;gap:8px}
+.uses span{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-size:14px}
+.uses span:before{content:"◆ ";color:var(--gold)}
+/* ratings */
+.rate{display:grid;grid-template-columns:150px 1fr 40px;gap:8px 12px;align-items:center;font-size:14px}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;direction:rtl}
+.bar i{height:10px;border-radius:4px;background:var(--line)}
+.bar i.on{background:var(--rc)}
+.rate .v{font-family:Consolas,monospace;color:var(--mut);font-size:12px}
+.note{font-size:13px;color:var(--mut)}
+/* diagrams */
+.dgw{direction:ltr;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;margin:10px 0;overflow-x:auto}
+svg.dg{width:100%;min-width:640px;height:auto;display:block;direction:ltr}
+svg.dg text{fill:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;unicode-bidi:plaintext}
+svg.dg .nl{font-size:14px;font-weight:700}
+svg.dg .ns{font-size:11px;fill:var(--mut)}
+svg.dg .ll{font-size:13px;font-weight:700;font-family:Consolas,monospace}
+svg.dg .lt{font-size:12px;fill:var(--mut)}
+svg.dg .mk{font-size:12px;font-weight:700}
+svg.dg .ax{font-size:11px;fill:var(--mut);font-family:Consolas,monospace}
+svg.dg .tn{font-size:13px;font-weight:800;font-family:Consolas,monospace}
+svg.dg .nb{fill:var(--card2);stroke-width:1.8}
+svg.dg .ln{stroke-width:2.4;fill:none}
+svg.dg .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+svg.dg .wv{fill:none;stroke-width:2.4;stroke-linejoin:round}
+svg.dg .base{stroke:var(--line);stroke-width:1}
+svg.dg .dash{stroke-dasharray:5 5;stroke-width:1.5;fill:none}
+svg.dg .cur{fill:var(--gold);opacity:.13;transition:x .25s}
+.cap{font-size:13px;color:var(--mut);margin:4px 4px 0}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 4px}
+.readout{font-family:Consolas,monospace;direction:ltr;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:4px 12px;font-size:13px;min-height:30px;flex:1;text-align:left;white-space:nowrap;overflow-x:auto}
+.readout em{color:var(--gold);font-style:normal;font-weight:800}
+.seqm{opacity:0;animation:fadeIn .5s forwards}
+@keyframes fadeIn{to{opacity:1}}
+/* frame */
+.frame{display:flex;direction:ltr;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:8px 0;font-family:Consolas,monospace;font-size:12px}
+.frame div{padding:10px 4px;text-align:center;background:color-mix(in srgb,var(--c) 22%,var(--card2));border-left:1px solid var(--bg2);min-width:44px;line-height:1.4;display:flex;align-items:center;justify-content:center}
+.encap{direction:ltr;font-family:Consolas,monospace;font-size:13px}
+.encap div{border:2px solid var(--c);border-radius:12px;padding:6px 10px 10px;background:color-mix(in srgb,var(--c) 7%,transparent);margin-top:4px}
+.encap span{color:var(--c);font-weight:800}
+/* qa */
+details.qa{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details.qa summary{cursor:pointer;font-weight:700;list-style:none}
+details.qa summary:before{content:"؟ ";color:var(--gold);font-weight:900}
+details.qa[open] summary{color:var(--gold)}
+details.qa p{margin:8px 0 2px;border-top:1px dashed var(--line);padding-top:8px}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.pn a{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.pn a:hover{border-color:var(--c)}
+.pn small{display:block;color:var(--mut);font-size:12px}
+.pn a:last-child{text-align:left}
+/* compare */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filters button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+.filters button.on{background:var(--gold);color:#1d1400;border-color:var(--gold)}
+table.cmp td:first-child{white-space:nowrap}
+table.cmp tr{cursor:pointer}
+table.cmp tbody tr:hover td{background:var(--card2)}
+.dotc{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-left:6px}
+/* concepts */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.kv div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kv b{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--gold)}
+.kv span{font-size:12px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.foot{text-align:center;color:var(--mut);font-size:13px;margin-top:40px}
+
+[lang=en] body{font-family:Inter,"Segoe UI",system-ui,Vazirmatn,sans-serif;line-height:1.75}
+[lang=en] ol.steps li:before{content:counter(s)}
+[lang=en] .chip b,[lang=en] .dhead .full{text-align:left}
+[lang=en] .pn a:last-child{text-align:right}
+[lang=en] table.t th{text-align:left}
+[lang=en] .bar{direction:ltr}
+[lang=en] table.t:not(.cmp) td:nth-child(3):before{content:"Level: "}
+ol.steps li{padding-inline-start:46px;padding-inline-end:10px}
+ol.steps li:before{right:auto;inset-inline-start:10px}
+@media (max-width:900px){.cols,.cgrid,.pc{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.toc{display:none}.path{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.chips{grid-template-columns:1fr}.rate{grid-template-columns:110px 1fr 30px}}
+
+.grid2>*,.cols>*,.cgrid>*,.pc>*{min-width:0}
+.readout{min-width:0;max-width:100%}
+.ctl>*{max-width:100%}
+.card{min-width:0;overflow-wrap:anywhere}
+.swipe{display:none;font-size:12px;color:var(--gold);margin:2px 4px}
+@media (max-width:900px){
+ .toc{display:flex;position:sticky;top:52px;z-index:10;gap:6px;overflow-x:auto;white-space:nowrap;max-height:none;padding:8px;border-radius:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-shadow:var(--sh)}
+ .toc::-webkit-scrollbar{display:none}
+ .toc a{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);font-size:13px;padding:3px 12px}
+ .toc hr{display:none}
+ .swipe{display:block}
+}
+@media (max-width:640px){
+ body{font-size:15px;line-height:1.9}
+ main{padding:12px 10px 70px}
+ .top .in{padding:8px 10px;gap:6px}
+ .logo .mono{font-size:13px}
+ .nav a,.nav button{padding:4px 8px;font-size:12.5px}
+ .hero{padding:18px 4px 10px}
+ .hero h1{font-size:30px}
+ .sub{font-size:14px}
+ .hero-row{flex-direction:column;align-items:stretch}
+ .hero-row .btn{justify-content:center}
+ input.q{min-width:0;width:100%}
+ .path{grid-template-columns:1fr 1fr;gap:8px}
+ .path a{padding:10px}
+ .chips{grid-template-columns:1fr 1fr;gap:6px}
+ .chip{padding:7px 9px}
+ .chip b{font-size:13.5px}
+ .chip small{font-size:11px}
+ .col,.band{padding:12px}
+ .ch{font-size:19px}
+ .chips.wide{grid-template-columns:1fr 1fr}
+ .dhead{padding:16px 14px;border-radius:16px}
+ .dhead h1{font-size:24px}
+ .dhead .full{font-size:12px}
+ .card{padding:14px 12px;border-radius:14px;margin-bottom:12px}
+ .card h3{font-size:17px}
+ .lead{font-size:15.5px}
+ .spec{grid-template-columns:1fr 1fr;gap:8px}
+ .spec div{padding:8px 10px}
+ .spec span{font-size:13px}
+ ol.steps li{padding-top:8px;padding-bottom:8px;padding-inline-start:40px;padding-inline-end:8px;font-size:14.5px}
+ ol.steps li:before{inset-inline-start:8px;width:24px;height:24px;font-size:13px}
+ table.t:not(.cmp) thead{display:none}
+ table.t:not(.cmp),table.t:not(.cmp) tbody,table.t:not(.cmp) tr,table.t:not(.cmp) td{display:block;width:100%}
+ table.t:not(.cmp) tr{border-top:1px solid var(--line);padding:8px 10px}
+ table.t:not(.cmp) tr:first-child{border-top:0}
+ table.t:not(.cmp) td{border:0;padding:2px 0}
+ table.t:not(.cmp) td:nth-child(3){color:var(--mut);font-size:13px}
+ table.t:not(.cmp) td:nth-child(3):before{content:"سطح: "}
+ table.cmp{font-size:12.5px}
+ .rate{grid-template-columns:105px 1fr 34px;gap:8px;font-size:13px}
+ .frame{font-size:10.5px;flex-wrap:wrap}
+ .frame div{min-width:0;padding:8px 3px;flex-basis:auto}
+ .ctl{flex-direction:column;align-items:stretch}
+ .ctl .btn{justify-content:center}
+ .readout{font-size:12px;white-space:normal}
+ .dgw{padding:4px;margin:8px -4px}
+ svg.dg{min-width:600px}
+ .encap{font-size:11.5px}
+ .encap div{padding:4px 6px 8px}
+ .pn{flex-direction:column}
+ .pn a:last-child{text-align:right}
+ .kv{grid-template-columns:1fr 1fr}
+ .uses span{font-size:13px;padding:4px 10px}
+ details.qa{padding:8px 10px}
+ .filters button{font-size:12px;padding:4px 10px}
+ .filters input{width:100%}
+}
+@media print{.top,.toc,.pn,.ctl{display:none}.grid2{grid-template-columns:1fr}.card{break-inside:avoid;box-shadow:none}}
+
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0}
+.kpi div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--c)}
+.kpi span{font-size:12px;color:var(--mut)}
+details.sx{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+details.sx summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+details.sx summary:before{content:"＋ ";color:var(--c)}
+details.sx[open] summary:before{content:"－ "}
+details.sx .meta{font-size:12px;color:var(--mut);font-weight:400}
+.proto{display:inline-block;font-family:Consolas,monospace;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+table.cmp2 td:first-child{font-family:inherit;font-weight:700;color:var(--tx);white-space:normal}
+table.cmp2 td{font-size:13px}
+.pick{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card2));border-radius:14px;padding:12px 16px;margin-top:12px}
+.pick:before{content:"★ انتخاب ما برای گلخانه";display:block;color:var(--gold);font-weight:800;font-size:13px;margin-bottom:4px}
+.hl td{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.code{display:block;text-align:left;direction:ltr;white-space:pre;overflow-x:auto;border-radius:12px;font-size:13px;line-height:1.6;padding:12px 14px;margin:8px 0;color:var(--tx);background:var(--bg2)}
+@media (max-width:640px){
+ table.cmp2 thead{display:none}
+ table.cmp2,table.cmp2 tbody,table.cmp2 tr,table.cmp2 td{display:block;width:100%}
+ table.cmp2 tr{border-top:1px solid var(--line);padding:8px 10px}
+ table.cmp2 td{border:0;padding:1px 0}
+ table.cmp2 td[data-l]:before{content:attr(data-l) ": ";color:var(--mut);font-size:12px}
+ .kpi{grid-template-columns:1fr 1fr}
+}
+</style></head><body>
+<header class="top"><div class="in"><a class="logo" href="#"><span class="dot"></span><span class="mono">greenhouse.pwm()</span></a>
+<nav class="nav"><button id="theme" title="تغییر تم">☾ / ☀</button></nav></div></header>
+<main><div class="view on" style="--c:var(--violet)">
+<div class="dhead" style="--c:var(--violet)"><div class="crumb"><span class="pill k">GREENHOUSE / PWM</span></div><h1>💡 PWM: مدولاسیون پهنای پالس</h1><p class="sub" style="margin:0">PWM چیست، چطور کار می‌کند، Duty Cycle و فرکانس، قطعات جانبی لازم و کاربردهای آن در گلخانه</p></div>
+<div class="grid2"><nav class="toc">
+<a href="#" data-go="what">۱. PWM چیست؟</a><a href="#" data-go="sim">۲. شبیه‌ساز تعاملی</a><a href="#" data-go="duty">۳. Duty Cycle یعنی چه؟</a><a href="#" data-go="freq">۴. نقش فرکانس</a><a href="#" data-go="mcu">۵. تولید PWM در میکروکنترلر</a><a href="#" data-go="hw">۶. آیا قطعه جانبی لازم است؟</a><a href="#" data-go="gh">۷. کاربرد در گلخانه ما</a><a href="#" data-go="code">۸. کد نمونه</a><a href="#" data-go="mist">۹. اشتباه‌های رایج</a><a href="#" data-go="qa">۱۰. سؤال‌های کلیدی</a>
+</nav><div>
+<section class="card" id="what"><h3><span class="num">۰۱</span>PWM چیست و چطور کار می‌کند؟</h3>
+<p class="lead">PWM (Pulse Width Modulation) روشی برای کنترل <b>میزان توان</b> یک وسیله با یک خروجی دیجیتال است. پایه میکروکنترلر فقط دو حالت دارد: روشن (مثلاً 3.3V) یا خاموش (0V). PWM این پایه را خیلی سریع و با الگوی منظم روشن و خاموش می‌کند. اگر بیشتر وقت روشن باشد، وسیله توان بیشتری می‌گیرد و اگر بیشتر وقت خاموش باشد، توان کمتر.</p>
+<p>مثال ساده: یک لامپ را در هر ثانیه ۱۰۰۰ بار روشن و خاموش کنی و هر بار نیمی از زمان روشن باشد. چشم این چشمک‌ها را نمی‌بیند و لامپ را «نیمه‌روشن» حس می‌کند. موتور فن هم به خاطر اینرسی نمی‌ایستد و با سرعت متوسط می‌چرخد.</p>
+<div class="box y"><b class="h">چرا به‌جای کم کردن ولتاژ از PWM استفاده می‌کنیم؟</b>اگر توان را با مقاومت یا رگولاتور خطی کم کنیم، بقیه انرژی به گرما تبدیل و هدر می‌رود. در PWM کلید (ترانزیستور) یا کاملاً روشن است (افت ولتاژ تقریباً صفر) یا کاملاً خاموش (جریان صفر)، پس تلفات خیلی کم است و راندمان معمولاً بالای ۹۰٪. همچنین میکروکنترلر خروجی آنالوگ واقعی ندارد یا کم دارد، ولی PWM را تقریباً روی همه پایه‌ها می‌سازد.</div></section>
+
+<section class="card" id="sim"><h3><span class="num">۰۲</span>شبیه‌ساز تعاملی PWM</h3>
+<p>اسلایدرها را حرکت بده و ببین شکل موج، ولتاژ میانگین، روشنایی LED و سرعت فن چطور تغییر می‌کنند.</p>
+<div class="kpi" style="grid-template-columns:1fr 1fr"><div><span>Duty Cycle: <b id="dv" style="display:inline;font-size:16px"></b></span><input type="range" id="d" min="0" max="100" value="40"></div><div><span>فرکانس: <b id="fv" style="display:inline;font-size:16px"></b></span><input type="range" id="f" min="0" max="5" value="2" step="1"></div></div>
+<div class="dgw"><svg class="dg" id="wave" viewBox="0 0 960 230"></svg></div>
+<div class="kpi"><div><b id="k1"></b><span>دوره تناوب T</span></div><div><b id="k2"></b><span>زمان روشن Ton</span></div><div><b id="k3"></b><span>زمان خاموش Toff</span></div><div><b id="k4"></b><span>ولتاژ میانگین (منبع 12V)</span></div><div><b id="k5"></b><span>توان روی بار 12W</span></div></div>
+<div class="dgw"><svg class="dg" id="vis" viewBox="0 0 960 200"></svg></div><div class="cap" id="fn"></div></section>
+
+<section class="card" id="duty"><h3><span class="num">۰۳</span>چرخه کاری (Duty Cycle) یعنی چه؟</h3>
+<p>Duty Cycle درصدی از هر دوره است که خروجی روشن (HIGH) است:</p>
+<div class="code">T = Ton + Toff        f = 1 / T
+D(%) = Ton / T × 100
+Vavg = D × Vhigh      (D بین 0 و 1)
+Pavg ≈ D × Pmax       (برای بار مقاومتی مثل گرمکن)</div>
+<div class="tw"><table class="t cmp2"><thead><tr><th>Duty</th><th>معنی</th><th>میانگین با منبع 12V</th><th>نمونه در گلخانه</th></tr></thead><tbody>
+<tr><td>0%</td><td data-l="معنی">همیشه خاموش</td><td data-l="میانگین">0V</td><td data-l="نمونه">فن خاموش</td></tr>
+<tr><td>25%</td><td data-l="معنی">یک‌چهارم زمان روشن</td><td data-l="میانگین">3V</td><td data-l="نمونه">LED رشد در سحر و غروب</td></tr>
+<tr><td>50%</td><td data-l="معنی">نصف زمان روشن</td><td data-l="میانگین">6V</td><td data-l="نمونه">فن با سرعت متوسط</td></tr>
+<tr><td>75%</td><td data-l="معنی">سه‌چهارم زمان روشن</td><td data-l="میانگین">9V</td><td data-l="نمونه">پمپ آبیاری با دبی زیاد</td></tr>
+<tr><td>100%</td><td data-l="معنی">همیشه روشن</td><td data-l="میانگین">12V</td><td data-l="نمونه">تهویه حداکثر در گرمای ظهر</td></tr></tbody></table></div>
+<div class="box">نکته: رابطه Duty با «اثر واقعی» همیشه خطی نیست. چشم انسان روشنایی را لگاریتمی حس می‌کند (برای همین Gamma correction لازم است). فن و پمپ زیر یک Duty حداقلی (مثلاً ۲۰ تا ۳۰٪) اصلاً راه نمی‌افتند. LED هم نور را تقریباً خطی با جریان میانگین می‌دهد.</div></section>
+
+<section class="card" id="freq"><h3><span class="num">۰۴</span>فرکانس در PWM چه نقشی دارد؟</h3>
+<p>فرکانس تعداد دوره‌های روشن و خاموش در هر ثانیه است. فرکانس <b>مقدار توان</b> را تعیین نمی‌کند (آن کار Duty است). فرکانس تعیین می‌کند خروجی چقدر <b>صاف و بی‌صدا</b> باشد و چقدر <b>تلفات سوئیچینگ</b> داشته باشیم.</p>
+<div class="pc"><div class="box r"><b class="h">فرکانس خیلی پایین</b><ul class="l"><li>LED چشمک‌زدن (Flicker) پیدا می‌کند؛ زیر حدود ۱۰۰Hz با چشم دیده می‌شود و دوربین‌ها حتی تا چند کیلوهرتز خط می‌اندازند.</li><li>موتور تکان‌تکانی می‌چرخد.</li><li>ریپل زیاد بعد از فیلتر.</li></ul></div>
+<div class="box r"><b class="h">فرکانس خیلی بالا</b><ul class="l"><li>تلفات سوئیچینگ ترانزیستور و گرما زیاد می‌شود.</li><li>تفکیک‌پذیری (تعداد پله‌های Duty) کم می‌شود.</li><li>تداخل الکترومغناطیسی (EMI) و نیاز به Gate driver قوی‌تر.</li></ul></div></div>
+<div class="tw"><table class="t cmp2"><thead><tr><th>وسیله</th><th>فرکانس رایج</th><th>دلیل</th></tr></thead><tbody>
+<tr><td>LED (روشنایی و رشد)</td><td data-l="فرکانس">۱ تا ۲۵ کیلوهرتز</td><td data-l="دلیل">بدون سوسو برای چشم و دوربین</td></tr>
+<tr><td>فن 4 سیمه کامپیوتری/صنعتی</td><td data-l="فرکانس">۲۵ کیلوهرتز (استاندارد Intel)</td><td data-l="دلیل">بالاتر از شنوایی؛ فن صدا نمی‌دهد</td></tr>
+<tr><td>موتور DC و پمپ کوچک</td><td data-l="فرکانس">۱۰ تا ۲۰ کیلوهرتز</td><td data-l="دلیل">حذف صدای وزوز، تلفات معقول</td></tr>
+<tr><td>سروو موتور (دریچه، پرده)</td><td data-l="فرکانس">۵۰ هرتز (دوره ۲۰ms)</td><td data-l="دلیل">پهنای ۱ تا ۲ms زاویه را تعیین می‌کند</td></tr>
+<tr><td>گرمکن با رله SSR</td><td data-l="فرکانس">خیلی کند: دوره ۱ تا ۱۰ ثانیه</td><td data-l="دلیل">SSR با عبور از صفر AC کار می‌کند (Time-proportional)</td></tr></tbody></table></div>
+<div class="box y"><b class="h">رابطه فرکانس و دقت</b>در میکروکنترلر، تایمر با کلاک ثابت می‌شمارد: <code>تعداد پله‌ها = fTimer ÷ fPWM</code>. مثلاً در ESP32 با کلاک 80MHz، PWM با ۲۰kHz حداکثر حدود ۱۲ بیت (۴۰۹۶ پله) دقت دارد، ولی در ۵kHz تا ۱۴ بیت.</div></section>
+
+<section class="card" id="mcu"><h3><span class="num">۰۵</span>PWM در میکروکنترلر چطور ساخته می‌شود؟</h3>
+<p>یک تایمر سخت‌افزاری مدام از صفر تا یک عدد حداکثر (ARR یا TOP) می‌شمارد و دوباره صفر می‌شود؛ این یک دوره است. یک رجیستر مقایسه (CCR) هم داریم: تا وقتی شمارنده کمتر از CCR است، خروجی HIGH است و بعد LOW می‌شود. پس:</p>
+<div class="code">fPWM = fTimer / ((PSC+1) × (ARR+1))
+Duty = CCR / (ARR+1)
+
+مثال STM32: fTimer = 16MHz، PSC = 15، ARR = 999  →  fPWM = 1kHz
+CCR = 250  →  Duty = 25%</div>
+<p>چون تایمر سخت‌افزاری است، PWM بدون مشغول کردن CPU تولید می‌شود و برنامه می‌تواند هم‌زمان سنسورها را بخواند.</p></section>
+
+<section class="card" id="hw"><h3><span class="num">۰۶</span>برای کنترل یک وسیله، آیا قطعه جانبی لازم است؟</h3>
+<p class="lead"><b>تقریباً همیشه بله.</b> پایه میکروکنترلر فقط حدود ۱۰ تا ۴۰ میلی‌آمپر و 3.3 یا 5 ولت می‌دهد، ولی فن و پمپ و LED رشد صدها میلی‌آمپر تا چند آمپر و 12 یا 24 ولت می‌خواهند. پایه فقط <b>فرمان</b> می‌دهد و توان از منبع جدا می‌آید.</p>
+<div class="dgw"><svg class="dg" viewBox="0 0 960 250" id="ckt"></svg></div>
+<div class="tw"><table class="t cmp2"><thead><tr><th>قطعه</th><th>وظیفه</th><th>چه وقت لازم است؟</th></tr></thead><tbody>
+<tr><td>MOSFET N-Channel Logic-level (مثلاً IRLZ44N، AO3400)</td><td data-l="وظیفه">کلید قدرت؛ با ولتاژ کم گیت کاملاً روشن می‌شود</td><td data-l="کی">هر بار DC بیش از چند ده mA</td></tr>
+<tr><td>مقاومت گیت (۱۰۰ تا ۲۲۰Ω) و Pull-down (۱۰kΩ)</td><td data-l="وظیفه">محدود کردن جریان لحظه‌ای و خاموش ماندن هنگام Reset</td><td data-l="کی">همیشه کنار MOSFET</td></tr>
+<tr><td>دیود هرزگرد (Flyback، مثلاً 1N5819 یا SS34)</td><td data-l="وظیفه">جذب ولتاژ برگشتی سیم‌پیچ</td><td data-l="کی">موتور، پمپ، شیر برقی (بار القایی)</td></tr>
+<tr><td>Gate driver (مثلاً TC4427) یا ماژول درایور</td><td data-l="وظیفه">شارژ سریع گیت در فرکانس بالا</td><td data-l="کی">جریان زیاد یا فرکانس بالای ۲۰kHz</td></tr>
+<tr><td>درایور H-Bridge (مثلاً DRV8871، BTS7960)</td><td data-l="وظیفه">کنترل سرعت و جهت موتور</td><td data-l="کی">موتور پرده یا دریچه که باید عقب و جلو برود</td></tr>
+<tr><td>درایور LED جریان ثابت با ورودی PWM یا 0–10V</td><td data-l="وظیفه">دیمر کردن چراغ رشد بدون تغییر رنگ</td><td data-l="کی">LED رشد پرقدرت</td></tr>
+<tr><td>اپتوکوپلر (PC817) / ایزولاتور</td><td data-l="وظیفه">جدا کردن زمین میکرو از مدار قدرت</td><td data-l="کی">منبع‌های جدا، محیط پرنویز</td></tr>
+<tr><td>رله SSR (Zero-cross)</td><td data-l="وظیفه">کلید بارهای AC</td><td data-l="کی">گرمکن AC با PWM خیلی کند</td></tr>
+<tr><td>فیلتر RC</td><td data-l="وظیفه">تبدیل PWM به ولتاژ آنالوگ صاف</td><td data-l="کی">ساخت سیگنال 0–10V برای درایور یا اینورتر</td></tr></tbody></table></div>
+<div class="box r"><b class="h">⚠ نکته ایمنی</b>رله مکانیکی را با PWM سریع روشن و خاموش نکن؛ در چند ساعت خراب می‌شود. دیمر کردن لامپ AC معمولی با PWM ساده ممکن نیست. با برق شهری فقط با نظارت فرد آشنا کار کن.</div></section>
+
+<section class="card" id="gh"><h3><span class="num">۰۷</span>PWM در کدام بخش‌های گلخانه ما کاربرد دارد؟</h3>
+<div class="tw"><table class="t cmp2"><thead><tr><th>بخش</th><th>کار PWM</th><th>سنسور بازخورد</th><th>سخت‌افزار</th></tr></thead><tbody>
+<tr><td>💡 LED رشد (نور مکمل)</td><td data-l="کار">تنظیم شدت نور تا PPFD یا DLI هدف؛ طلوع و غروب مصنوعی</td><td data-l="سنسور">سنسور PAR (SQ-521)</td><td data-l="سخت‌افزار">درایور LED با ورودی Dim (PWM یا 0–10V)</td></tr>
+<tr><td>🌀 فن تهویه و گردش هوا</td><td data-l="کار">سرعت فن متناسب با دما، رطوبت و CO₂؛ صرفه‌جویی انرژی و کاهش صدا</td><td data-l="سنسور">SHT45، SCD30</td><td data-l="سخت‌افزار">فن 4 سیمه PWM یا MOSFET + دیود</td></tr>
+<tr><td>💧 پمپ آبیاری قطره‌ای DC</td><td data-l="کار">تنظیم دبی و فشار، شروع نرم (Soft start)</td><td data-l="سنسور">رطوبت خاک (TEROS 12)</td><td data-l="سخت‌افزار">MOSFET + دیود هرزگرد</td></tr>
+<tr><td>🧪 پمپ پریستالتیک کود و اسید</td><td data-l="کار">تزریق دقیق کود یا اسید برای تنظیم EC و pH</td><td data-l="سنسور">EZO-EC، EZO-pH</td><td data-l="سخت‌افزار">درایور موتور DC</td></tr>
+<tr><td>🌫️ مه‌پاش (Fogger اولتراسونیک)</td><td data-l="کار">تنظیم مقدار مه برای کنترل رطوبت و VPD</td><td data-l="سنسور">SHT45</td><td data-l="سخت‌افزار">ماژول مه‌ساز با ورودی PWM یا MOSFET</td></tr>
+<tr><td>🪟 دریچه سقفی و پرده سایه</td><td data-l="کار">زاویه دریچه با سروو (PWM 50Hz) یا سرعت موتور پرده</td><td data-l="سنسور">دما و نور</td><td data-l="سخت‌افزار">سروو یا H-Bridge</td></tr>
+<tr><td>🔥 گرمکن / گرمایش کف ریشه</td><td data-l="کار">PWM کند (Time-proportional) برای نگه داشتن دما با PID</td><td data-l="سنسور">DS18B20 ناحیه ریشه</td><td data-l="سخت‌افزار">SSR (برای AC) یا MOSFET (برای DC)</td></tr>
+<tr><td>🔔 بازر هشدار</td><td data-l="کار">تولید صدای هشدار با فرکانس مشخص</td><td data-l="سنسور">—</td><td data-l="سخت‌افزار">بازر پسیو + ترانزیستور</td></tr></tbody></table></div>
+<div class="pick">در گلخانه ما مهم‌ترین کاربردهای PWM این‌هاست: <b>دیمر LED رشد</b> براساس سنسور نور، <b>سرعت متغیر فن‌ها</b> براساس دما، رطوبت و CO₂، و <b>پمپ‌های آبیاری و کود</b> براساس رطوبت خاک، EC و pH. ESP32-S3 تا ۸ کانال PWM مستقل (LEDC) دارد که برای همه این‌ها کافی است، و کنترل با الگوریتم PID باعث می‌شود مقدار هدف با کمترین مصرف انرژی حفظ شود.</div></section>
+
+<section class="card" id="code"><h3><span class="num">۰۸</span>کد نمونه (ESP32 + Arduino): سرعت فن براساس دما</h3>
+<div class="code">// Arduino-ESP32 core 3.x
+const int FAN_PIN = 5;       // به گیت MOSFET یا سیم PWM فن
+const int FREQ    = 25000;   // 25kHz برای فن 4 سیمه
+const int RES     = 10;      // 10 بیت: 0..1023
+
+void setup() {
+  ledcAttach(FAN_PIN, FREQ, RES);
+}
+
+void loop() {
+  float t = readTemperature();             // مثلاً از SHT45
+  // 24°C → 20% ، 32°C → 100%
+  float duty = constrain((t - 24.0) / 8.0, 0.0, 1.0);
+  if (duty > 0 && duty < 0.2) duty = 0.2;  // حداقل برای راه افتادن فن
+  ledcWrite(FAN_PIN, (int)(duty * 1023));
+  delay(2000);
+}</div>
+<div class="code">// STM32 HAL: تایمر 2 کانال 1، 1kHz با کلاک 16MHz
+htim2.Init.Prescaler = 15;
+htim2.Init.Period    = 999;
+HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
+__HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 250);   // 25%</div></section>
+
+<section class="card" id="mist"><h3><span class="num">۰۹</span>اشتباه‌های رایج</h3><ul class="l">
+<li>وصل کردن مستقیم موتور یا LED پرقدرت به پایه میکرو؛ پایه می‌سوزد.</li>
+<li>فراموش کردن زمین مشترک بین میکرو و منبع قدرت (مگر با اپتوکوپلر).</li>
+<li>نگذاشتن دیود هرزگرد روی پمپ یا شیر؛ ترانزیستور با ضربه ولتاژ خراب می‌شود.</li>
+<li>MOSFET معمولی (غیر Logic-level) با گیت 3.3V؛ نیمه‌روشن می‌ماند و داغ می‌شود.</li>
+<li>فرکانس خیلی پایین برای LED؛ سوسو در دوربین نظارتی و خستگی چشم.</li>
+<li>PWM سریع روی رله مکانیکی.</li>
+<li>اندازه‌گیری PWM با مولتی‌متر و انتظار عدد دقیق؛ برای دیدن شکل موج اسیلوسکوپ لازم است.</li></ul></section>
+
+<section class="card" id="qa"><h3><span class="num">۱۰</span>سؤال‌های کلیدی</h3>
+<details class="qa"><summary>Duty Cycle و فرکانس هر کدام چه چیزی را کنترل می‌کنند؟</summary><p>Duty مقدار توان یا میانگین را تعیین می‌کند. فرکانس صاف بودن خروجی، صدا، سوسو و تلفات سوئیچینگ را تعیین می‌کند.</p></details>
+<details class="qa"><summary>PWM ۵۰٪ روی منبع ۱۲ ولت، چه ولتاژ میانگینی می‌دهد؟</summary><p>۶ ولت؛ ولی ولتاژ لحظه‌ای همچنان یا ۱۲ یا ۰ است.</p></details>
+<details class="qa"><summary>چرا فن 4 سیمه را با ۲۵ کیلوهرتز کنترل می‌کنند؟</summary><p>چون بالاتر از محدوده شنوایی انسان است و فن صدای وزوز نمی‌دهد؛ این فرکانس در استاندارد فن‌های PWM تعیین شده است.</p></details>
+<details class="qa"><summary>آیا می‌توان یک پمپ 12V را مستقیم با پایه ESP32 کنترل کرد؟</summary><p>نه؛ پایه فقط 3.3V و چند ده میلی‌آمپر می‌دهد. MOSFET Logic-level، مقاومت گیت و Pull-down و دیود هرزگرد لازم است.</p></details>
+<details class="qa"><summary>PWM در گلخانه چه صرفه‌جویی‌ای ایجاد می‌کند؟</summary><p>فن و پمپ فقط به اندازه نیاز کار می‌کنند. توان فن تقریباً با توان سوم سرعت رابطه دارد، پس فن با نصف سرعت حدود یک‌هشتم توان را مصرف می‌کند. LED هم فقط به اندازه کمبود نور طبیعی روشن می‌شود.</p></details>
+</section>
+</div></div>
+</div></main>
+<script>
+"use strict";const $=s=>document.querySelector(s);const FAD='۰۱۲۳۴۵۶۷۸۹';const fa=n=>String(n).replace(/\d/g,d=>FAD[d]);
+(function(){let t='dark';try{t=localStorage.getItem('atlas-theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t;
+$('#theme').onclick=()=>{t=t==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('atlas-theme',t)}catch(e){}}})();
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:'smooth'})});
+
+const FR=[50,100,500,1000,5000,25000];
+function fmt(t){return t>=1e-3?(t*1e3).toFixed(t>=0.01?1:2)+' ms':(t*1e6).toFixed(0)+' µs'}
+function draw(){const D=+$('#d').value/100,f=FR[+$('#f').value];$('#dv').textContent=Math.round(D*100)+'%';$('#fv').textContent=f>=1000?f/1000+' kHz':f+' Hz';
+ const T=1/f;$('#k1').textContent=fmt(T);$('#k2').textContent=fmt(D*T);$('#k3').textContent=fmt((1-D)*T);$('#k4').textContent=(D*12).toFixed(1)+' V';$('#k5').textContent=(D*12).toFixed(1)+' W';
+ const L=70,W=940,per=4,pw=(W-L)/per,y1=40,y0=170;let p=`M${L},${D>0?y1:y0}`;
+ for(let i=0;i<per;i++){const x=L+i*pw;if(D>0&&D<1)p+=` L${x},${y1} L${x+D*pw},${y1} L${x+D*pw},${y0} L${x+pw},${y0}`+(i<per-1?` L${x+pw},${y1}`:'');else p+=` L${x+pw},${D>0?y1:y0}`}
+ const ya=y0-(y0-y1)*D;let s=`<line x1="${L}" y1="${y0}" x2="${W}" y2="${y0}" class="base"/><text x="${L-8}" y="${y1+4}" class="ax" text-anchor="end">12V</text><text x="${L-8}" y="${y0+4}" class="ax" text-anchor="end">0V</text>`;
+ s+=`<path d="${p}" class="wv" style="stroke:var(--violet)"/><line x1="${L}" y1="${ya}" x2="${W}" y2="${ya}" class="dash" style="stroke:var(--gold)"/><text x="${W-4}" y="${ya-6}" class="ax" text-anchor="end" style="fill:var(--gold)">میانگین ${(D*12).toFixed(1)}V</text>`;
+ s+=`<line x1="${L}" y1="200" x2="${L+pw}" y2="200" style="stroke:var(--cyan);stroke-width:2"/><text x="${L+pw/2}" y="220" class="ax" text-anchor="middle">T = ${fmt(T)}</text>`;
+ if(D>0&&D<1)s+=`<line x1="${L}" y1="28" x2="${L+D*pw}" y2="28" style="stroke:var(--green);stroke-width:2"/><text x="${L+D*pw/2}" y="22" class="ax" text-anchor="middle" style="fill:var(--green)">Ton</text>`;
+ $('#wave').innerHTML=s;
+ const flick=f<100;
+ let v=`<circle cx="180" cy="100" r="${30+D*40}" style="fill:var(--gold);opacity:${D*0.45}"/><circle cx="180" cy="100" r="30" style="fill:var(--gold);opacity:${0.12+D*0.88}">${flick&&D>0&&D<1?`<animate attributeName="opacity" values="1;0.05" dur="${(1/f*6).toFixed(3)}s" repeatCount="indefinite"/>`:''}</circle><text x="180" y="185" class="nl" text-anchor="middle">LED رشد: ${Math.round(D*100)}%</text>`;
+ const run=D>=0.2,spd=run?(0.25+ (1-D)*1.6):0;
+ v+=`<g transform="translate(560,100)"><circle r="62" style="fill:none;stroke:var(--line);stroke-width:2"/><g>${[0,120,240].map(a=>`<ellipse rx="14" ry="50" transform="rotate(${a}) translate(0,-30)" style="fill:var(--cyan);opacity:.75"/>`).join('')}${run?`<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${spd.toFixed(2)}s" repeatCount="indefinite"/>`:''}</g><circle r="9" style="fill:var(--card2);stroke:var(--cyan)"/></g><text x="560" y="185" class="nl" text-anchor="middle">فن: ${run?Math.round(D*100)+'% سرعت':'متوقف (زیر ۲۰٪ راه نمی‌افتد)'}</text>`;
+ v+=`<text x="830" y="80" class="nl" text-anchor="middle">توان فن ≈ D³</text><text x="830" y="110" class="tn" text-anchor="middle" style="fill:var(--green)">${run?Math.round(D*D*D*100):0}%</text><text x="830" y="135" class="ns" text-anchor="middle">از توان حداکثر</text>`;
+ $('#vis').innerHTML=v;
+ $('#fn').textContent=f<100?'⚠ در این فرکانس LED سوسو می‌زند و موتور تکان‌تکان می‌چرخد.':f>=20000?'✓ بالاتر از شنوایی؛ مناسب فن 4 سیمه و LED بدون سوسو. تلفات سوئیچینگ بیشتر است.':'✓ مناسب LED و بسیاری از موتورها (ممکن است صدای وزوز بشنوی).'}
+['#d','#f'].forEach(i=>$(i).addEventListener('input',draw));draw();
+(function(){const T=(x,y,t,c='nl',a='middle',st='')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" ${st}>${t}</text>`;const B=(x,y,w,h,t,c,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="nb" style="stroke:var(--${c})"/>`+T(x+w/2,y+h/2+(s?-3:5),t)+(s?T(x+w/2,y+h-8,s,'ns'):'');
+ let s=B(20,90,150,70,'ESP32 GPIO','green','3.3V، ~20mA')+B(240,90,120,70,'R گیت 220Ω','gold','+ 10kΩ به زمین')+B(430,90,150,70,'MOSFET','red','IRLZ44N / AO3400')+B(660,30,140,60,'پمپ / فن 12V','cyan','بار')+B(660,160,140,55,'دیود هرزگرد','violet','موازی با بار')+B(840,30,100,60,'+12V','red','منبع جدا');
+ s+=`<path d="M170,125 L240,125" class="ln" style="stroke:var(--green)"/><path d="M360,125 L430,125" class="ln" style="stroke:var(--gold)"/><path d="M580,110 L620,110 L620,60 L660,60" class="ln" style="stroke:var(--red)"/><path d="M800,60 L840,60" class="ln" style="stroke:var(--red)"/><path d="M730,90 L730,160" class="ln" style="stroke:var(--violet);stroke-dasharray:5 4"/><path d="M505,160 L505,235 L95,235 L95,160" class="ln" style="stroke:var(--mut)"/>`+T(300,230,'زمین مشترک (GND)','lt');
+ s+=`<circle r="5" style="fill:var(--green)"><animateMotion dur="1.2s" repeatCount="indefinite" path="M170,125 L430,125"/></circle>`;$('#ckt').innerHTML=s})();
+
+</script></body></html>
